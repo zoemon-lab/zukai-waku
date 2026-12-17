@@ -1,0 +1,27 @@
+{
+  "name": "ズカイワク｜思考ツールのワークシート",
+  "short_name": "ズカイワク",
+  "description": "ベン図（2・3つ）、Tチャート、Y/Xチャート、フローチャート、マンダラート、フィッシュボーン、ピラミッド、年表、KWL、座標軸（2×2）、ウェビング、くまでチャートの14種類の枠を、見出しを書きかえてA4に印刷します。数や向き、書く線、題",
+  "id": "/zukai-waku/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0e7490",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
