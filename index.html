@@ -222,6 +222,9 @@ function sheetSVG(k){INK=S.color;const [PW,PH]=S.land?[287,200]:[200,287];const 
    ${S.ask?R(0,top-8.5,PW,8,{fill:'#f1f5f9',st:'#f1f5f9',rx:1.5})+T(3,top-4.5,'問い：'+S.ask,{fs:4.6,a:'start'}):''}
    <g transform="translate(0 ${bodyY})">${body}</g></svg>`}
 function thumb(k){INK='#0e7490';const s=TPL[k].draw(160,100,labsOf(k).map(()=>''));return `<svg viewBox="-4 -4 168 108"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs><g stroke-width="2">${s.replace(/stroke-width="[\d.]+"/g,'stroke-width="2.2"')}</g></svg>`}
+// 結果の所だけ書きかえる（入力らんを作り直すと、かな漢字の変換がとぎれるため）
+// 型のボタンの小さい絵は、見出しの行の数で変わるので、いまの型だけいっしょに
+function upPg(){const h=$('#pg');if(!h)return;const k=S.tpl;$('.tps .on').innerHTML=thumb(k)+TPL[k].n;h.innerHTML=sheetSVG(k)}
 function render(){$('#tabs').innerHTML='';$('#hdrR').innerHTML='';const k=S.tpl;
   $('#main').innerHTML=`<div class="zw"><div><div class="card"><div class="tps">${Object.entries(TPL).map(([key,t])=>`<button class="${key===k?'on':''}" data-tpl="${key}">${thumb(key)}${t.n}</button>`).join('')}</div></div>
    <div class="card"><label class="fld"><span>題</span><input class="inp w100" data-o="title" value="${esc(S.title)}"></label><label class="fld"><span>問い・課題（なくてもよい）</span><input class="inp w100" data-o="ask" value="${esc(S.ask)}"></label>
@@ -229,13 +232,13 @@ function render(){$('#tabs').innerHTML='';$('#hdrR').innerHTML='';const k=S.tpl;
     <div class="grid2" style="margin-top:8px"><label class="fld"><span>向き</span><select class="inp" data-o="land"><option value="1" ${S.land?'selected':''}>横</option><option value="0" ${!S.land?'selected':''}>縦</option></select></label><label class="fld"><span>色</span><input class="inp" type="color" data-o="color" value="${S.color}"></label><label class="fld"><span>枚数</span><input class="inp" type="number" min="1" max="50" data-o="copies" value="${S.copies}"></label></div>
     <label class="ck"><input type="checkbox" data-oc="lines" ${S.lines?'checked':''}>書く線</label><label class="ck"><input type="checkbox" data-oc="name" ${S.name?'checked':''}>名前らん</label>
     <div class="row" style="margin-top:8px"><button class="btn main" data-act="print">🖨 印刷</button><button class="btn sm ghost" data-act="svg">SVGで保存</button></div></div></div>
-   <div><div class="pg">${sheetSVG(k)}</div></div></div>`}
+   <div><div class="pg" id="pg">${sheetSVG(k)}</div></div></div>`}
 const ACT={
   reset(){delete S.labs[S.tpl];save();render()},
   print(){const sv=sheetSVG(S.tpl);printHTML(Array.from({length:Math.max(1,+S.copies||1)},()=>`<div style="page-break-after:always">${sv}</div>`).join(''),S.land?'A4 landscape':'A4 portrait','5mm')},
   svg(){download(`${TPL[S.tpl].n}.svg`,sheetSVG(S.tpl),'image/svg+xml')}};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tpl]');if(t){S.tpl=t.dataset.tpl;save();render();return}const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!a.closest('dialog'))ACT[a.dataset.act](a)});
-let tmr;document.addEventListener('input',e=>{if(e.target.id==='labs'){S.labs[S.tpl]=e.target.value;save();clearTimeout(tmr);tmr=setTimeout(()=>{const st=e.target.selectionStart;render();const x=$('#labs');x.focus();x.setSelectionRange(st,st)},350)}});
+let tmr;document.addEventListener('input',e=>{if(e.target.id==='labs'){S.labs[S.tpl]=e.target.value;save();clearTimeout(tmr);tmr=setTimeout(upPg,350)}});
 document.addEventListener('change',e=>{const el=e.target,k=el.dataset.o;if(k){S[k]=k==='land'?el.value==='1':k==='copies'?+el.value:el.value;save();render();return}if(el.dataset.oc){S[el.dataset.oc]=el.checked;save();render()}});
 $('#logo').onclick=()=>render();
 load();render();registerSW();
